@@ -20,18 +20,9 @@ jobs:
 
       - name: Build Dobby
         run: |
-          git clone --depth=1 https://github.com/jmpews/Dobby.git dobby-src
+          git clone https://github.com/jmpews/Dobby.git dobby-src
           cd dobby-src
-          
-          # Vá lỗi assembly arm64 (thay PAGEOFF bằng biến thể hợp lệ)
-          python3 -c '
-import glob
-for f in glob.glob("source/**/*arm64*.asm", recursive=True):
-    s = open(f, "r").read()
-    s = s.replace("add x17, x17, common_closure_bridge_handler@PAGEOFF", "adrp x17, common_closure_bridge_handler\nadd x17, x17, :lo12:common_closure_bridge_handler")
-    open(f, "w").write(s)
-'
-          
+          git checkout 7a5f2842f38c7a898c256a15c1d7d8254750c284
           mkdir build && cd build
           cmake .. \
             -DCMAKE_TOOLCHAIN_FILE=${{ steps.setup-ndk.outputs.ndk-path }}/build/cmake/android.toolchain.cmake \
