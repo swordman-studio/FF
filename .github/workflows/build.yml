@@ -20,7 +20,7 @@ jobs:
 
       - name: Build Dobby
         run: |
-          git clone --depth=1 --branch v1.3.0 https://github.com/jmpews/Dobby.git dobby-src
+          git clone --depth=1 https://github.com/jmpews/Dobby.git dobby-src
           cd dobby-src
           mkdir build && cd build
           cmake .. \
