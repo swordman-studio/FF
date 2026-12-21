@@ -22,11 +22,16 @@ jobs:
         run: |
           git clone --depth=1 https://github.com/jmpews/Dobby.git dobby-src
           cd dobby-src
-          # Sửa trực tiếp 2 dòng asm lỗi: thay @PAGEOFF bằng :lo12:
-          sed -i 's/common_closure_bridge_handler@PAGEOFF/:lo12:common_closure_bridge_handler/g' \
-            source/TrampolineBridge/ClosureTrampolineBridge/arm64/closure_bridge_arm64.asm
-          sed -i 's/common_closure_bridge_handler@PAGEOFF/:lo12:common_closure_bridge_handler/g' \
-            source/TrampolineBridge/ClosureTrampolineBridge/arm64/*.asm || true
+          
+          # Vá lỗi assembly arm64 (thay PAGEOFF bằng biến thể hợp lệ)
+          python3 -c '
+import glob
+for f in glob.glob("source/**/*arm64*.asm", recursive=True):
+    s = open(f, "r").read()
+    s = s.replace("add x17, x17, common_closure_bridge_handler@PAGEOFF", "adrp x17, common_closure_bridge_handler\nadd x17, x17, :lo12:common_closure_bridge_handler")
+    open(f, "w").write(s)
+'
+          
           mkdir build && cd build
           cmake .. \
             -DCMAKE_TOOLCHAIN_FILE=${{ steps.setup-ndk.outputs.ndk-path }}/build/cmake/android.toolchain.cmake \
